@@ -1,3 +1,10 @@
+## 5.0.0
+- **Breaking Change**: Changed max font size calculation to use explicit `maxFontSize` parameter instead of layout constraints
+- Rewrote `AutoSizeGroup` implementation for better performance and reliability
+- Fixed `TextPainter` memory leak
+- Applied various code quality improvements (const constructors, import sorting, lint fixes)
+- Updated package structure and modernized codebase
+
 ## 4.1.0
 - Added `AutoSizeBuilder`, `SelectableAutoSize`, `AutoSizeTextField` and `AutoSizeGroupBuilder`
 - Added `textWidthBasis` and `textHeightBehavior`
