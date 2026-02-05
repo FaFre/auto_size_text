@@ -1,4 +1,4 @@
-part of 'auto_size_builder.dart';
+part of '../../flutter_auto_size_text.dart';
 
 class _AutoSizeParentData extends ParentData
     with ContainerParentDataMixin<RenderBox> {}
@@ -7,7 +7,11 @@ class _RenderAutoSize extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox,
             ContainerParentDataMixin<RenderBox>> {
-  _RenderAutoSize({required TextFitter fitter}) : _fitter = fitter;
+  _RenderAutoSize(
+      {required TextFitter fitter,
+      this.onMaxPossibleFontSizeChanged,
+      required this.groupMaxFontSize})
+      : _fitter = fitter;
 
   var _overflow = false;
   var _needsBuild = true;
@@ -15,8 +19,11 @@ class _RenderAutoSize extends RenderBox
   bool? _previousOverflow;
   double? _longestWordWidth;
 
-  Function(double, bool)? _buildCallback;
-  void updateBuildCallback(Function(double, bool)? buildCallback) {
+  Function(double, double?, bool)? _buildCallback;
+  double? groupMaxFontSize;
+  final void Function(double)? onMaxPossibleFontSizeChanged;
+
+  void updateBuildCallback(Function(double, double?, bool)? buildCallback) {
     if (_buildCallback == buildCallback) return;
     _previousTextScaleFactor = null;
     _buildCallback = buildCallback;
@@ -24,6 +31,7 @@ class _RenderAutoSize extends RenderBox
   }
 
   TextFitter _fitter;
+
   void updateTextFitter(TextFitter fitter) {
     if (_fitter == fitter) return;
     if (_fitter.text != fitter.text) {
@@ -31,6 +39,12 @@ class _RenderAutoSize extends RenderBox
     }
     _previousTextScaleFactor = null;
     _fitter = fitter;
+    markNeedsLayout();
+  }
+
+  void updateGroupMaxFontSize(double? newGroupMaxFontSize) {
+    if (groupMaxFontSize == newGroupMaxFontSize) return;
+    groupMaxFontSize = newGroupMaxFontSize;
     markNeedsLayout();
   }
 
@@ -115,8 +129,11 @@ class _RenderAutoSize extends RenderBox
       _previousTextScaleFactor = result.scale;
       _previousOverflow = result.overflow;
       _needsBuild = false;
-      invokeLayoutCallback(
-          (_) => _buildCallback!(result.scale, result.overflow));
+      final fontSize = _fitter.text.style?.fontSize ?? _kDefaultFontSize;
+      final maxPossibleFontSize = fontSize * result.scale;
+      onMaxPossibleFontSizeChanged?.call(maxPossibleFontSize);
+      invokeLayoutCallback((_) =>
+          _buildCallback!(result.scale, groupMaxFontSize, result.overflow));
     }
 
     _overflow = result.overflow;

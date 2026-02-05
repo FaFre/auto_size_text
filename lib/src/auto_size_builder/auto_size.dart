@@ -1,4 +1,4 @@
-part of 'auto_size_builder.dart';
+part of '../../flutter_auto_size_text.dart';
 
 class _AutoSize extends RenderObjectWidget {
   _AutoSize({
@@ -17,13 +17,15 @@ class _AutoSize extends RenderObjectWidget {
     required this.textScaleFactor,
     required this.minFontSize,
     required this.maxFontSize,
+    this.groupMaxFontSize,
     required this.stepGranularity,
     required this.presetFontSizes,
+    this.onMaxPossibleFontSizeChanged,
   }) {
     _validateProperties();
   }
 
-  final AutoSizeTextBuilder builder;
+  final _AutoSizeTextBuilder builder;
   final Widget? overflowReplacement;
 
   final TextSpan text;
@@ -41,6 +43,8 @@ class _AutoSize extends RenderObjectWidget {
   final double maxFontSize;
   final double stepGranularity;
   final List<double>? presetFontSizes;
+  final double? groupMaxFontSize;
+  final void Function(double)? onMaxPossibleFontSizeChanged;
 
   TextFitter _buildFitter() {
     return TextFitter(
@@ -64,13 +68,17 @@ class _AutoSize extends RenderObjectWidget {
 
   @override
   _RenderAutoSize createRenderObject(BuildContext context) {
-    return _RenderAutoSize(fitter: _buildFitter());
+    return _RenderAutoSize(
+        fitter: _buildFitter(),
+        onMaxPossibleFontSizeChanged: onMaxPossibleFontSizeChanged,
+        groupMaxFontSize: groupMaxFontSize);
   }
 
   @override
   void updateRenderObject(
       BuildContext context, covariant _RenderAutoSize renderObject) {
     renderObject.updateTextFitter(_buildFitter());
+    renderObject.updateGroupMaxFontSize(groupMaxFontSize);
   }
 
   @override

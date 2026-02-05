@@ -1,6 +1,4 @@
-import 'dart:math';
-
-import 'package:flutter/widgets.dart';
+part of '../flutter_auto_size_text.dart';
 
 const _kDefaultFontSize = 14;
 

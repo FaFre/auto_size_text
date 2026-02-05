@@ -1,4 +1,4 @@
-part of 'auto_size_builder.dart';
+part of '../../flutter_auto_size_text.dart';
 
 class _AutoSizeElement extends RenderObjectElement {
   _AutoSizeElement(_AutoSize super.widget);
@@ -40,12 +40,12 @@ class _AutoSizeElement extends RenderObjectElement {
     super.unmount();
   }
 
-  void _updateText(double textScaleFactor, bool overflow) {
+  void _updateText(double textScaleFactor, double? groupMaxFontSize, bool overflow) {
     owner!.buildScope(this, () {
       _overflow = overflow;
       Widget built;
       try {
-        built = widget.builder(this, textScaleFactor, overflow);
+        built = widget.builder(this, textScaleFactor, groupMaxFontSize, overflow);
         debugWidgetBuilderValue(widget, built);
       } catch (e) {
         built = ErrorWidget(e);
