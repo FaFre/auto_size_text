@@ -1,5 +1,19 @@
 part of '../flutter_auto_size_text.dart';
 
+/// Builds placeholder dimensions for [PlaceholderSpan]s while calculating the
+/// font size.
+///
+/// If no builder is provided, placeholders default to a square using the
+/// current candidate font size.
+///
+/// This may be called multiple times while [AutoSizeText] searches for the
+/// largest fitting font size.
+typedef AutoSizePlaceholderDimensionsBuilder = PlaceholderDimensions Function(
+  PlaceholderSpan span,
+  int index,
+  double fontSize,
+);
+
 /// Flutter widget that automatically resizes text to fit perfectly within its
 /// bounds.
 ///
@@ -160,6 +174,17 @@ class AutoSizeText extends StatelessWidget {
   /// {@endtemplate}
   final Function(bool overflow)? overflowCallback;
 
+  /// Builds dimensions for placeholders while calculating the font size.
+  ///
+  /// This is useful for [TextSpan] trees with [WidgetSpan]s whose rendered
+  /// sizes are larger than the surrounding text. If omitted, placeholders are
+  /// measured as a square using the current candidate font size.
+  ///
+  /// The builder may be called multiple times while searching for the largest
+  /// fitting font size, so it should return stable dimensions for the same
+  /// inputs.
+  final AutoSizePlaceholderDimensionsBuilder? placeholderDimensionsBuilder;
+
   /// Creates a [AutoSizeText]
   ///
   /// If the [style] argument is null, the text will use the style from the
@@ -188,6 +213,7 @@ class AutoSizeText extends StatelessWidget {
     this.wrapWords,
     this.overflowReplacement,
     this.overflowCallback,
+    this.placeholderDimensionsBuilder,
   }) : textSpan = null;
 
   /// Creates a [AutoSizeText] widget with a [TextSpan].
@@ -215,6 +241,7 @@ class AutoSizeText extends StatelessWidget {
     this.wrapWords,
     this.overflowReplacement,
     this.overflowCallback,
+    this.placeholderDimensionsBuilder,
   }) : data = null;
 
   @override
@@ -262,6 +289,7 @@ class AutoSizeText extends StatelessWidget {
       maxLines: maxLines,
       textWidthBasis: textWidthBasis,
       textHeightBehavior: textHeightBehavior,
+      placeholderDimensionsBuilder: placeholderDimensionsBuilder,
     );
   }
 }

@@ -25,6 +25,7 @@ class _AutoSizeBuilder extends StatefulWidget {
     this.stepGranularity,
     this.presetFontSizes,
     this.group,
+    this.placeholderDimensionsBuilder,
   });
 
   final _AutoSizeTextBuilder builder;
@@ -80,6 +81,8 @@ class _AutoSizeBuilder extends StatefulWidget {
 
   /// {@macro auto_size_text.group}
   final AutoSizeGroup? group;
+
+  final AutoSizePlaceholderDimensionsBuilder? placeholderDimensionsBuilder;
 
   @override
   State<_AutoSizeBuilder> createState() => _AutoSizeBuilderState();
@@ -148,6 +151,7 @@ class _AutoSizeBuilderState extends State<_AutoSizeBuilder> {
               widget.group?._updateFontSize(this, maxPossibleFontSize);
             }
           : null,
+      placeholderDimensionsBuilder: widget.placeholderDimensionsBuilder,
     );
   }
 
