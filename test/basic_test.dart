@@ -116,7 +116,7 @@ void main() {
             ],
           ),
           style: const TextStyle(fontSize: 20),
-          placeholderDimensionsBuilder: (context, span, index, fontSize) {
+          placeholderDimensionsBuilder: (span, index, fontSize) {
             indexes.add(index);
             spans.add(span);
             fontSizes.add(fontSize);
@@ -155,6 +155,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Uses default placeholder dimensions when builder returns null',
+      (tester) async {
+    final text = await pumpAndGet<RichText>(
+      tester: tester,
+      widget: SizedBox(
+        width: 50,
+        height: 100,
+        child: AutoSizeText.rich(
+          const TextSpan(
+            children: [
+              TextSpan(text: 'A'),
+              WidgetSpan(child: SizedBox(width: 12, height: 12)),
+            ],
+          ),
+          maxLines: 1,
+          minFontSize: 10,
+          style: const TextStyle(fontSize: 40),
+          placeholderDimensionsBuilder: (span, index, fontSize) => null,
+        ),
+      ),
+    );
+
+    expect(effectiveFontSize(text), lessThan(40));
+  });
+
   testWidgets('Placeholder dimensions influence font size', (tester) async {
     final text = await pumpAndGet<RichText>(
       tester: tester,
@@ -171,7 +196,7 @@ void main() {
           maxLines: 1,
           minFontSize: 10,
           style: const TextStyle(fontSize: 40),
-          placeholderDimensionsBuilder: (context, span, index, fontSize) {
+          placeholderDimensionsBuilder: (span, index, fontSize) {
             return PlaceholderDimensions(
               size: Size(120, fontSize),
               alignment: span.alignment,
