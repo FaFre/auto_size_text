@@ -19,6 +19,7 @@ class TextFitter {
     required this.maxFontSize,
     this.stepGranularity = 1.0,
     this.presetFontSizes,
+    this.placeholderDimensionsBuilder,
   });
 
   final TextSpan text;
@@ -36,6 +37,7 @@ class TextFitter {
   final double maxFontSize;
   final double stepGranularity;
   final List<double>? presetFontSizes;
+  final AutoSizePlaceholderDimensionsBuilder? placeholderDimensionsBuilder;
 
   double? _longestWordWidth;
 
@@ -131,6 +133,7 @@ class TextFitter {
       textHeightBehavior: textHeightBehavior,
     );
 
+    textPainter.setPlaceholderDimensions(_placeholderDimensions(scale));
     textPainter.layout(maxWidth: constraints.maxWidth);
 
     final overflow = textPainter.didExceedMaxLines ||
@@ -161,6 +164,37 @@ class TextFitter {
     textPainter.dispose();
 
     return result;
+  }
+
+  List<PlaceholderDimensions>? _placeholderDimensions(double scale) {
+    final dimensions = <PlaceholderDimensions>[];
+    final fontSize = (text.style?.fontSize ?? _kDefaultFontSize) * scale;
+    var index = 0;
+
+    text.visitChildren((span) {
+      if (span is PlaceholderSpan) {
+        final placeholderDimensions = placeholderDimensionsBuilder?.call(
+          span,
+          index,
+          fontSize,
+        );
+
+        dimensions.add(
+          placeholderDimensions ??
+              PlaceholderDimensions(
+                size: Size(fontSize, fontSize),
+                alignment: span.alignment,
+                baseline: span.baseline,
+                baselineOffset: fontSize * 0.8,
+              ),
+        );
+        index += 1;
+      }
+
+      return true;
+    });
+
+    return dimensions.isEmpty ? null : dimensions;
   }
 
   List<TextSpan> _getWordSpans() {
@@ -203,7 +237,8 @@ class TextFitter {
         other.minFontSize == minFontSize &&
         other.maxFontSize == maxFontSize &&
         other.stepGranularity == stepGranularity &&
-        other.presetFontSizes == presetFontSizes;
+        other.presetFontSizes == presetFontSizes &&
+        other.placeholderDimensionsBuilder == placeholderDimensionsBuilder;
   }
 
   @override
@@ -223,6 +258,7 @@ class TextFitter {
       maxFontSize,
       stepGranularity,
       presetFontSizes,
+      placeholderDimensionsBuilder,
     );
   }
 }

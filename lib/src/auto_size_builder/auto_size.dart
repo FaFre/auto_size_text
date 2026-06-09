@@ -21,6 +21,7 @@ class _AutoSize extends RenderObjectWidget {
     required this.stepGranularity,
     required this.presetFontSizes,
     this.onMaxPossibleFontSizeChanged,
+    this.placeholderDimensionsBuilder,
   }) {
     _validateProperties();
   }
@@ -45,6 +46,7 @@ class _AutoSize extends RenderObjectWidget {
   final List<double>? presetFontSizes;
   final double? groupMaxFontSize;
   final void Function(double)? onMaxPossibleFontSizeChanged;
+  final AutoSizePlaceholderDimensionsBuilder? placeholderDimensionsBuilder;
 
   TextFitter _buildFitter() {
     return TextFitter(
@@ -63,6 +65,7 @@ class _AutoSize extends RenderObjectWidget {
       maxFontSize: maxFontSize,
       stepGranularity: stepGranularity,
       presetFontSizes: presetFontSizes,
+      placeholderDimensionsBuilder: placeholderDimensionsBuilder,
     );
   }
 
