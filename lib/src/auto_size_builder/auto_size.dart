@@ -100,10 +100,10 @@ class _AutoSize extends RenderObjectWidget {
       assert(maxFontSize > 0, 'MaxFontSize has to be greater than 0.');
       assert(minFontSize <= maxFontSize,
           'MinFontSize must be smaller or equal than maxFontSize.');
-      assert(minFontSize / stepGranularity % 1 == 0,
+      assert(_fontSizeSteps(minFontSize, stepGranularity) != null,
           'MinFontSize must be a multiple of stepGranularity.');
       if (maxFontSize != double.infinity) {
-        assert(maxFontSize / stepGranularity % 1 == 0,
+        assert(_fontSizeSteps(maxFontSize, stepGranularity) != null,
             'MaxFontSize must be a multiple of stepGranularity.');
       }
     } else {

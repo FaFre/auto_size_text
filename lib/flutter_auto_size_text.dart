@@ -2,6 +2,7 @@ library;
 
 import 'dart:async';
 import 'dart:math';
+import 'package:decimal/decimal.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 

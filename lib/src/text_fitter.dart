@@ -2,6 +2,24 @@ part of '../flutter_auto_size_text.dart';
 
 const _kDefaultFontSize = 14;
 
+/// Returns how many [stepGranularity] steps make up [fontSize], or `null` if
+/// [fontSize] is not an exact multiple of [stepGranularity].
+///
+/// The decimal representation avoids floating point artifacts such as
+/// `53.8 / 0.1 == 537.9999999999999`.
+int? _fontSizeSteps(num fontSize, num stepGranularity) {
+  if (!fontSize.isFinite || !stepGranularity.isFinite || stepGranularity <= 0) {
+    return null;
+  }
+
+  final size = Decimal.parse(fontSize.toString());
+  final step = Decimal.parse(stepGranularity.toString());
+  if (size % step != Decimal.zero) {
+    return null;
+  }
+  return (size ~/ step).toInt();
+}
+
 class TextFitter {
   TextFitter({
     required this.text,
@@ -57,8 +75,10 @@ class TextFitter {
         return result;
       }
 
-      left = (minFontSize / stepGranularity).floor();
-      right = (defaultFontSize / stepGranularity).ceil();
+      left = _fontSizeSteps(minFontSize, stepGranularity) ??
+          (minFontSize / stepGranularity).floor();
+      right = _fontSizeSteps(defaultFontSize, stepGranularity) ??
+          (defaultFontSize / stepGranularity).ceil();
     } else {
       left = 0;
       right = presetFontSizes.length - 1;
