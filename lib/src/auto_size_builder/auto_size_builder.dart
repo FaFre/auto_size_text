@@ -122,6 +122,8 @@ class _AutoSizeBuilderState extends State<_AutoSizeBuilder> {
       style: effectiveTextStyle,
       locale: widget.text.locale,
     );
+    final maxFontSize = widget.maxFontSize ?? double.infinity;
+    final defaultMinFontSize = maxFontSize < 12.0 ? 0.0 : 12.0;
     return _AutoSize(
       builder: widget.builder,
       overflowReplacement: widget.overflowReplacement,
@@ -138,8 +140,8 @@ class _AutoSizeBuilderState extends State<_AutoSizeBuilder> {
           widget.textHeightBehavior ?? defaultTextStyle.textHeightBehavior,
       wrapWords: widget.wrapWords ?? false,
       textScaleFactor: widget.textScaleFactor ?? 1,
-      minFontSize: widget.minFontSize ?? 12.0,
-      maxFontSize: widget.maxFontSize ?? double.infinity,
+      minFontSize: widget.minFontSize ?? defaultMinFontSize,
+      maxFontSize: maxFontSize,
       groupMaxFontSize: widget.group?._effectiveMaxPossibleFontSize,
       stepGranularity: widget.stepGranularity ?? 1.0,
       presetFontSizes: widget.presetFontSizes,
